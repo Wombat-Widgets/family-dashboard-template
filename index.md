@@ -290,9 +290,7 @@ title: Home
 
 <a id="upload-btn" href="{{ site.baseurl }}/upload/" title="Upload photos" aria-label="Upload photos">📷</a>
 
-{% if site.show_workouts %}
-<div id="wk-box"><a href="{{ site.baseurl }}/workouts" aria-label="This week's workouts" style="color:inherit;text-decoration:none;display:block"><div class="wkb-title">💪 Workout Status</div><div id="wk-mini"></div></a></div>
-{% endif %}
+<div id="wk-box" data-page="workouts"><a href="{{ site.baseurl }}/workouts" aria-label="This week's workouts" style="color:inherit;text-decoration:none;display:block"><div class="wkb-title">💪 Workout Status</div><div id="wk-mini"></div></a></div>
 
 <div class="bottom-ui">
     <div class="weather-box" id="weather"></div>
@@ -577,7 +575,6 @@ title: Home
     /* ── Workout status: this week's progress per person ──
      * Green = goal reached or on pace, yellow = a little behind, red = well behind.
      * Stays hidden until the Family PIN has been entered on another page. */
-    {% if site.show_workouts %}
     (function () {
         var GOAL = Dash.config.workoutGoal, esc = Dash.esc;
 
@@ -591,6 +588,7 @@ title: Home
         }
 
         async function load() {
+            if (Dash.isHidden('workouts')) { document.body.classList.remove('has-wk'); return; }
             try {
                 var d = await Dash.api('load', { parts: ['people', 'workouts'] }, { quiet: true });
                 var from = Dash.isoDay(Dash.monday());
@@ -611,5 +609,4 @@ title: Home
         load();
         setInterval(load, 5 * 60 * 1000);
     })();
-    {% endif %}
 </script>

@@ -29,9 +29,29 @@
       try { res = await r.json(); }
       catch (e) { throw new Error('The backend didn’t answer with data. Check backend_url, and that the web app’s access is set to Anyone.'); }
     }
+    if (res.hiddenPages) { heard = Date.now(); applyPages(res.hiddenPages); }
     if (res.error) throw res.code === 'pin' ? new PinError(res.error) : new Error(res.error);
     return res;
   }
+
+  /* ── Pages turned off on the Settings page ──
+   * The list comes with every answer from the Sheet. It's saved on the device so the menu
+   * is right from the start next time. The demo forgets it when the tab closes. */
+  var shelf = demo ? 'sessionStorage' : 'localStorage', heard = 0, hidden = [];
+  try { hidden = JSON.parse(window[shelf].getItem(K + 'hidden')) || []; } catch (e) {}
+  function isHidden(page) { return hidden.indexOf(page) >= 0; }
+  function applyPages(list) {
+    hidden = list;
+    try { window[shelf].setItem(K + 'hidden', JSON.stringify(list)); } catch (e) {}
+    if (isHidden(C.page)) { location.replace(C.base + '/'); return; }
+    document.querySelectorAll('[data-page]').forEach(function (el) { el.hidden = isHidden(el.dataset.page); });
+  }
+  if (isHidden(C.page)) applyPages(hidden);
+  document.addEventListener('DOMContentLoaded', function () { applyPages(hidden); });
+  /* Pages such as Map never ask the Sheet for anything, so check for changes here too. */
+  function check() { if (Date.now() - heard > 240000) api('load', { parts: [] }, { quiet: true }).catch(function () {}); }
+  setTimeout(check, 3000);
+  setInterval(check, 300000);
 
   /* Shows a PIN box until one works. Resolves with the PIN. */
   var asking = null;
@@ -91,5 +111,5 @@
     return d;
   }
 
-  window.Dash = { api: api, esc: esc, demo: demo, config: C, key: K, store: store, isoDay: isoDay, localDay: localDay, monday: monday };
+  window.Dash = { api: api, esc: esc, demo: demo, config: C, key: K, store: store, isoDay: isoDay, localDay: localDay, monday: monday, isHidden: isHidden };
 })();

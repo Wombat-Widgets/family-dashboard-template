@@ -30,6 +30,14 @@
 
 **Saving takes a second or two.** That's normal for Apps Script. The screen updates right away and saves in the background.
 
+## Pages
+
+**A page is missing from the menu.** It may be turned off. Open **Settings** in the menu (under **More** on a phone) and enter the Parent PIN. You can also clear the **Hidden pages** value in the Sheet's Settings tab.
+
+**I turned a page off, but another screen still shows it.** Give it a few minutes. The screen also needs the Family PIN saved, so open its Chores page and enter it if it asks.
+
+**"Unknown action: setPage".** Your script is older than your dashboard. Paste in the current one and deploy a new version. See the end of [Connect a Google Sheet](2-google-sheet.md).
+
 ## Calendar
 
 **A calendar is missing.** Check its ID, and that it's in the Google account that owns the Sheet.

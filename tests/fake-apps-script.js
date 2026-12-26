@@ -27,7 +27,7 @@ module.exports = function start() {
     insertSheet: n => (sheets[n] = makeSheet()),
     getSpreadsheetTimeZone: () => 'America/Denver'
   };
-  const cal = { getName: () => 'Main', getEvents: () => events };
+  const cal = { getName: () => 'Main', getTimeZone: () => 'Etc/UTC', getEvents: () => events };
   const box = {
     SpreadsheetApp: { getActiveSpreadsheet: () => ss, flush() {} },
     CalendarApp: { getDefaultCalendar: () => cal, getCalendarById: id => (id === 'known' ? cal : null) },
@@ -35,9 +35,10 @@ module.exports = function start() {
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     CacheService: { getScriptCache: () => ({ get: k => cache[k] || null, put: (k, v) => { cache[k] = v; } }) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null }) },
+    Session: { getScriptTimeZone: () => 'America/New_York' },
     Utilities: {
       getUuid: () => crypto.randomUUID(),
-      formatDate: (d, tz) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d),
+      formatDate: (d, tz, f) => f === 'HH:mm' ? d.toLocaleTimeString('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit' }) : new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d),
       DigestAlgorithm: { SHA_1: 'sha1' },
       computeDigest: (a, s) => [...crypto.createHash(a).update(s).digest()].map(b => (b > 127 ? b - 256 : b))
     },

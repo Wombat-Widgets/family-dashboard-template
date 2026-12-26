@@ -5,6 +5,7 @@
 
   function seed() {
     var db = {
+      hidden: [],
       people: [
         { name: 'Alex', icon: '🦊', role: 'adult', bucks: 0, workouts: 'goal' },
         { name: 'Jamie', icon: '🦉', role: 'adult', bucks: 0, workouts: 'goal' },
@@ -113,6 +114,10 @@
         db.log.push({ id: id, who: req.who, bucks: -r.cost });
         out = { bucks: p.bucks -= r.cost, id: id }; break;
       }
+      case 'setPage':
+        db.hidden = db.hidden.filter(function (p) { return p !== req.page; });
+        if (!req.show) db.hidden.push(req.page);
+        out = {}; break;
       case 'award':
         db.log.push({ id: id, who: req.who, bucks: req.amount });
         out = { bucks: find(req.who).bucks += req.amount, id: id }; break;
@@ -137,6 +142,7 @@
       default: return { error: 'Photo uploads need your own backend. See the setup guide.' };
     }
     try { sessionStorage.setItem(k, JSON.stringify(db)); } catch (e) {}
+    out.hiddenPages = db.hidden;
     return JSON.parse(JSON.stringify(out));
   };
 })();

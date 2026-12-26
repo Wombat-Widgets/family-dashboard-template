@@ -16,6 +16,35 @@ It works as soon as you publish it, using made-up people and sample photos. Conn
 | **Play** | "What should we do?" picker for games, building sets, indoor and outdoor ideas |
 | **Map** | Your area on Google Maps |
 | **Upload** | Add photos from any phone (optional) |
+| **Settings** | Turn pages on and off for every screen, behind the Parent PIN |
+
+## What each part takes
+
+Everything here is free. Times are rough estimates for someone doing it for the first time.
+
+**Everyone starts here**
+
+| Step | Time | Accounts |
+|---|---|---|
+| [Get your own copy](docs/1-get-your-own-copy.md), with weather for your city | 10 minutes | GitHub |
+| [Connect a Google Sheet](docs/2-google-sheet.md) and add your family | 15 minutes | Google |
+
+**Then add only the pages you want**
+
+| Page | Time | Accounts | What the time goes to |
+|---|---|---|---|
+| [Calendar](docs/6-calendar.md) | 10 minutes | Google | Copying each calendar's ID into the Sheet |
+| [Chores](docs/3-chores-and-rewards.md) | 15 minutes | Google | Typing in your chores and rewards |
+| [Parents](docs/3-chores-and-rewards.md) | 1 minute | Google | Finding your Parent PIN in the Sheet |
+| [Workouts](docs/4-workouts.md) | 5 minutes | Google | Choosing who takes part, and the weekly goal |
+| [Reading](docs/5-reading-and-learning.md) | 10 minutes | Google | Setting goals and suggested books |
+| [Learn](docs/5-reading-and-learning.md) | 15 minutes | Google | Listing your activities and links |
+| [Play](docs/8-customize.md) | 20 minutes | None beyond GitHub | Listing your own games and building sets |
+| [Map](docs/8-customize.md) | 2 minutes | None beyond GitHub | Setting your city |
+| [Your own photos](docs/7-photos.md) | 10 minutes | None beyond GitHub | Uploading them to your copy |
+| [Photo uploads from phones](docs/7-photos.md) (optional) | 20 minutes | Cloudinary | Creating the account and adding its keys to your script |
+
+"Google" is the same account you use for the Sheet, so you only sign up once. The weather and the map don't need an account or a key. You can turn off the pages you skip on the dashboard's [Settings page](docs/8-customize.md).
 
 ## Set it up
 
@@ -29,7 +58,7 @@ You need a free GitHub account and a Google account. You won't install anything 
    - [Reading and learning](docs/5-reading-and-learning.md)
    - [Google Calendar](docs/6-calendar.md)
    - [Photos](docs/7-photos.md)
-   - [Weather, map, games and colors](docs/8-customize.md)
+   - [Pages, weather, map, games and colors](docs/8-customize.md)
    - [Put it on a wall display](docs/9-wall-display.md)
 
 Stuck? See [Troubleshooting](docs/troubleshooting.md). Before you add anything personal, read [Privacy](docs/privacy.md).

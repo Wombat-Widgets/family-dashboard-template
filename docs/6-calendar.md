@@ -2,7 +2,7 @@
 
 Your calendars stay private. The script reads them for you and sends the dashboard only titles, times and colors.
 
-You need the [Google Sheet](2-google-sheet.md) connected first.
+You need the [Google Sheet](2-google-sheet.md) connected first. After that, every screen with the Family PIN shows the calendar. There's no separate link to paste into each one.
 
 ## Choose the calendars
 
@@ -25,6 +25,12 @@ The calendar has to be in the Google account that owns the Sheet. For someone el
 For holidays, choose **Other calendars**, **+**, **Browse calendars of interest**. Its ID looks like `en.usa#holiday@group.v.calendar.google.com`.
 
 ## What it shows
+
+- On a TV, computer or tablet: the whole month, or a week with the hours. Tap a day in the month to see everything on it in larger text.
+- On a phone: a small month with a dot for each calendar. Tap a day to list it and the six days after it.
+- Swipe to change the month or week.
+
+All-day events are solid blocks in the calendar's color. Events with a time have a dark background and a colored edge. Bright, clearly different colors are easiest to tell apart from across a room.
 
 About two months back and six months ahead, updated every 15 minutes. To add or change an event, use Google Calendar.
 

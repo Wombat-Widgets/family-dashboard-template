@@ -1,4 +1,17 @@
-# 8. Weather, map, games and colors
+# 8. Pages, weather, map, games and colors
+
+## Turn pages on and off
+
+Choose **⚙️** in the menu, or **More** and then **Settings** on a phone. Enter the Parent PIN and switch pages on or off.
+
+- It changes every screen, not only the one you're using. Other screens follow within a few minutes.
+- Nothing is deleted. Turn a page back on and it's all still there.
+- Turning off Workouts also hides the workout box on the homepage.
+- Home and Settings are always on.
+
+Your choices are saved in the Sheet's **Settings** tab, next to **Hidden pages**. This only tidies the menu. It isn't a lock, because the information is still in your Sheet for anyone with the Family PIN.
+
+To change the order or the names in the menu, edit `_data/pages.yml`.
 
 ## Weather
 

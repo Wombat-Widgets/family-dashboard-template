@@ -77,6 +77,31 @@ const tests = {
     const r = b.call('calendar', { from: '2026-06-01', to: '2026-08-01' }, b.family);
     assert.deepEqual([r.events[0].start, r.events[0].end, r.skipped[0]], ['2026-07-01', '2026-07-03', 'Gone']);
   },
+  'all-day events keep their date when a calendar or the script is in another time zone'() {
+    const b = start(), trip = at => ({ getTitle: () => 'Trip', isAllDayEvent: () => true, getAllDayStartDate: () => new Date('2026-07-01T' + at), getAllDayEndDate: () => new Date('2026-07-02T' + at) });
+    b.sheets.Calendars.rows.length = 2;
+    b.events.push(trip('06:00:00Z'), trip('04:00:00Z'), trip('00:00:00Z'));   // midnight in the Sheet's zone, the script's zone, and UTC
+    const r = b.call('calendar', { from: '2026-06-01', to: '2026-08-01' }, b.family);
+    assert.deepEqual(r.events.map(e => e.start + ' ' + e.end), Array(3).fill('2026-07-01 2026-07-02'));
+  },
+  'a parent can turn pages off and on, for everyone'() {
+    const b = start(), hidden = () => b.call('load', { parts: [] }, b.family).hiddenPages;
+    assert.deepEqual(hidden(), []);
+    assert.equal(b.call('setPage', { page: 'map', show: false }, b.family).code, 'pin');
+    b.call('setPage', { page: 'map', show: false }, b.parent);
+    b.call('setPage', { page: 'map', show: false }, b.parent);
+    assert.deepEqual(b.call('setPage', { page: 'play', show: false }, b.parent).hiddenPages, ['map', 'play']);
+    assert.deepEqual(hidden(), ['map', 'play']);
+    b.call('setPage', { page: 'map', show: true }, b.parent);
+    assert.deepEqual(hidden(), ['play']);
+    assert.match(b.call('setPage', { page: 'a, b', show: false }, b.parent).error, /Unknown page/);
+  },
+  'turning a page off works in a Sheet made before that setting existed'() {
+    const b = start(), rows = b.sheets.Settings.rows;
+    rows.splice(rows.findIndex(r => r[0] === 'Hidden pages'), 1);
+    b.call('setPage', { page: 'map', show: false }, b.parent);
+    assert.deepEqual(b.call('load', { parts: [] }, b.family).hiddenPages, ['map']);
+  },
   'photo uploads are signed the way Cloudinary expects'() {
     const b = start();
     assert.match(b.call('signUpload', { tag: 'family' }, b.family).error, /set up/);

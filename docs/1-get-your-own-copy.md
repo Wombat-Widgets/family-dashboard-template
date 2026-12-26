@@ -27,8 +27,9 @@ All the settings are in one file.
 1. In your repository, open `_config.yml` and choose the pencil (**Edit this file**).
 2. Change `title` to what you want in the corner of the screen.
 3. Change the weather `label`, `latitude` and `longitude`, and `map_query`. To find the numbers, right-click your city in [Google Maps](https://maps.google.com): they're at the top of the menu, latitude first. Use your city, not your house.
-4. Set any page you don't want to `false`.
-5. Choose **Commit changes**.
+4. Choose **Commit changes**.
+
+To hide pages you don't want, use the dashboard's **Settings** page once your Sheet is connected. See [Turn pages on and off](8-customize.md).
 
 Every change you commit goes live by itself in a minute or two.
 

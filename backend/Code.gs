@@ -8,13 +8,16 @@
  * Family PIN or the Parent PIN from the Settings tab.
  */
 
+var HIDDEN_NOTE = 'Turned off on every screen. The dashboard’s Settings page fills this in.';
+
 var TABS = {
   Settings: {
     headers: ['Setting', 'Value', 'Notes'],
     sample: function () {
       return [
         ['Family PIN', randomPin(), 'Opens the dashboard. Enter it once on each screen.'],
-        ['Parent PIN', randomPin(), 'Opens the Parents page. Keep this one from the kids.']
+        ['Parent PIN', randomPin(), 'Opens the Parents and Settings pages. Keep this one from the kids.'],
+        ['Hidden pages', '', HIDDEN_NOTE]
       ];
     }
   },
@@ -125,10 +128,16 @@ function doPost(e) {
     var req = JSON.parse(e.postData.contents);
     var action = ACTIONS[req.action];
     if (!action) return json({ error: 'Unknown action: ' + req.action });
-    var role = checkPin(req.pin);
+    var settings = readSettings();
+    var role = checkPin(req.pin, settings);
     if (!role) return json({ error: 'That PIN isn’t right.', code: 'pin' });
     if (action.parentOnly && role !== 'parent') return json({ error: 'This needs the Parent PIN.', code: 'pin' });
-    if (!action.writes) return json(action.run(req, role));
+    if (!action.writes) {
+      // Every answer says which pages are off, so all screens keep up.
+      var answer = action.run(req, role);
+      answer.hiddenPages = hiddenPages(settings);
+      return json(answer);
+    }
     // One write at a time, so two quick taps both count.
     var lock = LockService.getScriptLock();
     lock.waitLock(20000);
@@ -147,12 +156,10 @@ function json(obj) {
 }
 
 /** Returns 'parent', 'family' or null. Refuses everyone for 10 minutes after 20 wrong PINs. */
-function checkPin(pin) {
+function checkPin(pin, settings) {
   var cache = CacheService.getScriptCache();
   var misses = Number(cache.get('pinMisses')) || 0;
   if (misses >= 20) throw new Error('Too many wrong PINs. Wait 10 minutes, then try again.');
-  var settings = {};
-  read('Settings').forEach(function (r) { settings[r.Setting] = String(r.Value).trim(); });
   pin = String(pin || '').trim();
   if (pin && pin === settings['Parent PIN']) return 'parent';
   if (pin && pin === settings['Family PIN']) return 'family';
@@ -160,11 +167,36 @@ function checkPin(pin) {
   return null;
 }
 
+/* ── Settings ───────────────────────────────────────────────────────────── */
+
+function readSettings() {
+  var settings = {};
+  read('Settings').forEach(function (r) { settings[name(r.Setting)] = name(r.Value); });
+  return settings;
+}
+
+function hiddenPages(settings) {
+  return (settings['Hidden pages'] || '').toLowerCase().split(/[\s,]+/).filter(String);
+}
+
+/** Turns one page on or off for the whole dashboard. */
+function setPage(req) {
+  var page = String(req.page || '');
+  if (!/^[a-z]{1,20}$/.test(page)) throw new Error('Unknown page.');
+  var list = hiddenPages(readSettings()).filter(function (p) { return p !== page; });
+  if (!req.show) list.push(page);
+  var row = read('Settings').filter(function (r) { return same(r.Setting, 'Hidden pages'); })[0];
+  if (row) setCell('Settings', row._row, 'Value', list.join(', '));
+  else append('Settings', { Setting: 'Hidden pages', Value: list.join(', '), Notes: HIDDEN_NOTE });
+  return { hiddenPages: list };
+}
+
 var ACTIONS = {
   load: { run: load },
   checkParent: { parentOnly: true, run: function () { return { ok: true }; } },
   completeChore: { writes: true, run: completeChore },
   redeemReward: { writes: true, run: redeemReward },
+  setPage: { writes: true, parentOnly: true, run: setPage },
   award: { writes: true, parentOnly: true, run: award },
   undo: { writes: true, run: undo },
   logWorkout: { writes: true, run: logWorkout },
@@ -350,13 +382,23 @@ function calendar(req) {
       out.events.push({
         title: ev.getTitle(), color: color, allDay: allDay,
         // All-day events are plain dates. Their end date is the day after the last day.
-        start: allDay ? day(ev.getAllDayStartDate()) : ev.getStartTime().toISOString(),
-        end: allDay ? day(ev.getAllDayEndDate()) : ev.getEndTime().toISOString()
+        start: allDay ? allDayDate(ev.getAllDayStartDate(), cal) : ev.getStartTime().toISOString(),
+        end: allDay ? allDayDate(ev.getAllDayEndDate(), cal) : ev.getEndTime().toISOString()
       });
     });
   });
   out.events.sort(function (a, b) { return new Date(a.start) - new Date(b.start); });
   return out;
+}
+
+/**
+ * An all-day date arrives as midnight, but not always in the Sheet's time zone: a calendar
+ * set to another one would show its events a day early. Use the zone where it is midnight.
+ */
+function allDayDate(date, cal) {
+  var zones = [SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(), Session.getScriptTimeZone(), cal.getTimeZone(), 'Etc/UTC'];
+  var zone = zones.filter(function (z) { return Utilities.formatDate(date, z, 'HH:mm') === '00:00'; })[0] || zones[0];
+  return Utilities.formatDate(date, zone, 'yyyy-MM-dd');
 }
 
 /* ── Photo uploads to Cloudinary (optional, see docs/7-photos.md) ───────── */

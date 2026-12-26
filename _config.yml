@@ -37,15 +37,8 @@ cloudinary:
   family_tag: "family"
   bonus_tag: "bonus"
 
-# ── Pages: set any of these to false to hide it ──────────────────────
-show_calendar: true
-show_chores: true
-show_map: true
-show_reading: true
-show_play: true
-show_learn: true
-show_workouts: true
-show_parents: true
+# To turn pages on and off, use the Settings page on the dashboard
+# (docs/8-customize.md).
 
 # ── Goals ────────────────────────────────────────────────────────────
 workout_goal: 3            # workouts per week
