@@ -122,7 +122,7 @@ title: Home
     #wk-mini { display: flex; flex-direction: column; gap: 8px; }
     .wkm-chip { display: flex; align-items: center; gap: 10px; }
     .wkm-icon { font-size: 24px; line-height: 30px; width: 30px; text-align: center; flex-shrink: 0; }
-    .wkm-name { flex: 1; font-size: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+    .wkm-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
     .wkm-bar { display: flex; gap: 3px; align-items: center; }
     .wkm-seg { width: 18px; height: 8px; border-radius: 3px; background: rgba(255,255,255,0.15); }
     .wkm-seg.on { background: var(--light); }
@@ -134,6 +134,13 @@ title: Home
     .wkm-green  { --light: #3ddc84; }
     .wkm-yellow { --light: #ffcc33; }
     .wkm-red    { --light: #ff5c5c; }
+    /* People set to Stickers: one star per day, Monday to Sunday */
+    .wkm-line { height: 1px; background: rgba(255,255,255,0.18); }
+    .wkm-days { display: flex; gap: 3px; }
+    .wkm-day { width: 17px; text-align: center; font-size: 0.95rem; line-height: 1; color: rgba(255,255,255,0.25); }
+    .wkm-day.today { color: rgba(255,255,255,0.6); }
+    .wkm-day.on { color: #FFD700; }
+    .wkm-day small { display: block; margin-top: 3px; font-size: 0.62rem; font-weight: 700; color: rgba(255,255,255,0.7); }
     /* With the workout box in the top right, the Daily Nature caption moves to the top left */
     body.has-wk #nature-caption { right: auto; left: 84px; top: 22px; text-align: left; max-width: 40vw; }
     body.has-wk .caption-desc { margin-left: 0; }
@@ -244,6 +251,11 @@ title: Home
         .wkm-seg { width: 9px; height: 7px; }
         .wkm-extra { font-size: 0.7rem; }
         .wkm-dot { width: 8px; height: 8px; }
+        .wkm-line { grid-column: 1 / -1; }
+        .wkm-stickers { grid-column: span 2; }
+        .wkm-days { gap: 2px; }
+        .wkm-day { width: 13px; font-size: 0.8rem; }
+        .wkm-day small { display: none; }
         body.has-wk #nature-caption { left: 70px; top: 16px; max-width: calc(100% - 270px); }
     }
     /* Landscape phones: weather left, clock right, album buttons along the top */
@@ -574,6 +586,7 @@ title: Home
 
     /* ── Workout status: this week's progress per person ──
      * Green = goal reached or on pace, yellow = a little behind, red = well behind.
+     * People set to Stickers get a star for each active day, with no light.
      * Stays hidden until the Family PIN has been entered on another page. */
     (function () {
         var GOAL = Dash.config.workoutGoal, esc = Dash.esc;
@@ -587,21 +600,38 @@ title: Home
             return 'red';
         }
 
+        function goalChip(p, days) {
+            var n = days.length, segs = '';
+            for (var k = 1; k <= GOAL; k++) segs += '<span class="wkm-seg' + (n >= k ? ' on' : '') + '"></span>';
+            return '<span class="wkm-chip wkm-' + light(n) + '" title="' + esc(p.name) + ': ' + n + ' of ' + GOAL + ' this week">' +
+                '<span class="wkm-icon">' + esc(p.icon) + '</span><span class="wkm-name">' + esc(p.name) + '</span>' +
+                '<span class="wkm-bar">' + segs + '</span>' + (n > GOAL ? '<span class="wkm-extra">+' + (n - GOAL) + '</span>' : '') +
+                '<span class="wkm-dot"></span></span>';
+        }
+
+        function stickerChip(p, days) {
+            var got = {}, today = (new Date().getDay() + 6) % 7;
+            days.forEach(function (d) { got[(Dash.localDay(d).getDay() + 6) % 7] = true; });
+            return '<span class="wkm-chip wkm-stickers" title="' + esc(p.name) + ': stickers on ' + Object.keys(got).length + ' of 7 days">' +
+                '<span class="wkm-icon">' + esc(p.icon) + '</span><span class="wkm-name">' + esc(p.name) + '</span><span class="wkm-days">' +
+                'MTWTFSS'.split('').map(function (d, i) {
+                    return '<span class="wkm-day' + (got[i] ? ' on' : i === today ? ' today' : '') + '">★<small>' + d + '</small></span>';
+                }).join('') + '</span></span>';
+        }
+
         async function load() {
             if (Dash.isHidden('workouts')) { document.body.classList.remove('has-wk'); return; }
             try {
                 var d = await Dash.api('load', { parts: ['people', 'workouts'] }, { quiet: true });
                 var from = Dash.isoDay(Dash.monday());
-                var people = d.people.filter(function (p) { return p.workouts === 'goal'; });
-                if (!people.length) return;
-                document.getElementById('wk-mini').innerHTML = people.map(function (p) {
-                    var n = d.workouts.filter(function (w) { return w.who === p.name && w.date >= from; }).length, segs = '';
-                    for (var k = 1; k <= GOAL; k++) segs += '<span class="wkm-seg' + (n >= k ? ' on' : '') + '"></span>';
-                    return '<span class="wkm-chip wkm-' + light(n) + '" title="' + esc(p.name) + ': ' + n + ' of ' + GOAL + ' this week">' +
-                        '<span class="wkm-icon">' + esc(p.icon) + '</span><span class="wkm-name">' + esc(p.name) + '</span>' +
-                        '<span class="wkm-bar">' + segs + '</span>' + (n > GOAL ? '<span class="wkm-extra">+' + (n - GOAL) + '</span>' : '') +
-                        '<span class="wkm-dot"></span></span>';
-                }).join('');
+                var chips = function (kind, chip) {
+                    return d.people.filter(function (p) { return p.workouts === kind; }).map(function (p) {
+                        return chip(p, d.workouts.filter(function (w) { return w.who === p.name && w.date >= from; }).map(function (w) { return w.date; }));
+                    }).join('');
+                };
+                var goals = chips('goal', goalChip), stickers = chips('stickers', stickerChip);
+                if (!goals && !stickers) return;
+                document.getElementById('wk-mini').innerHTML = goals + (goals && stickers ? '<div class="wkm-line"></div>' : '') + stickers;
                 document.getElementById('wk-box').classList.add('ready');
                 document.body.classList.add('has-wk');
             } catch (e) { if (!e.pin) console.warn('Workout status failed:', e); }

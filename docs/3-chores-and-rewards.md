@@ -28,7 +28,7 @@ To bring one back early, clear its **Last Completed** cell. "The next day" uses 
 
 ## Rewards
 
-Each row in the **Rewards** tab has a **Reward**, a **Cost**, an **Icon** (any emoji) and a **Description**. Every kid sees the same list. Rewards they can't afford yet are dimmed.
+Each row in the **Rewards** tab has a **Reward**, a **Cost**, an **Icon** ([any emoji](2-google-sheet.md#choosing-emojis)) and a **Description**. Every kid sees the same list. Rewards they can't afford yet are dimmed.
 
 A mix works well: a few small ones they can reach in a day or two, and one big one to save for.
 

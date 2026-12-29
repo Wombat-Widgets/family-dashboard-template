@@ -7,8 +7,8 @@ You need the [Google Sheet](2-google-sheet.md) connected first.
 In the **People** tab, set the **Workouts** column:
 
 - `Goal`: a weekly goal, points, and a light on the homepage
-- `Stickers`: a sticker for each active day, with no points. Good for little kids.
-- Empty: not shown
+- `Stickers`: a sticker for each active day, with no points. The homepage shows a star for each day. Good for little kids.
+- Empty: not shown on the Workouts page or the homepage
 
 ## Log a workout
 

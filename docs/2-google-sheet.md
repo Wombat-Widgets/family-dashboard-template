@@ -9,12 +9,13 @@ The Sheet is where your real information lives. A small script inside it answers
 3. Delete what's there.
 4. Open [backend/Code.gs](../backend/Code.gs), copy all of it, and paste it in.
 5. Choose the save icon.
+6. Choose **Untitled project** at the top and name it, for example "Family Dashboard". You'll see this name when Google asks for permission.
 
 ## Run the setup
 
 1. At the top of the editor, pick **setup** in the function menu, then choose **Run**.
 2. Google asks for permission. Choose **Review permissions** and your account.
-3. You'll see "Google hasn't verified this app". That's expected, because the app is the script you just pasted. Choose **Advanced**, then **Go to (your project name)**, then **Allow**.
+3. You'll see "Google hasn't verified this app". That's expected, because the app is the script you just pasted. Choose **Advanced**, then **Go to Family Dashboard** (or whatever you named the project), then **Allow**.
 4. Go back to your Sheet. It now has tabs such as People, Chores and Rewards, with sample rows.
 
 The script needs permission to use your spreadsheets, read your calendars, and add a menu to the Sheet.
@@ -23,9 +24,10 @@ The script needs permission to use your spreadsheets, read your calendars, and a
 
 1. In the Apps Script editor, choose **Deploy**, then **New deployment**.
 2. Choose the gear next to **Select type**, then **Web app**.
-3. Set **Execute as** to **Me**.
-4. Set **Who has access** to **Anyone**. This lets your screens reach the script without signing in to Google. The PIN is what protects your data.
-5. Choose **Deploy** and copy the **Web app URL**. It ends in `/exec`.
+3. In **Description**, type something you'll recognize later, for example "Family Dashboard, first version".
+4. Set **Execute as** to **Me**.
+5. Set **Who has access** to **Anyone**. This lets your screens reach the script without signing in to Google. The PIN is what protects your data.
+6. Choose **Deploy** and copy the **Web app URL**. It ends in `/exec`.
 
 To check it, open that URL in a browser. You should see `The dashboard backend is running.`
 
@@ -46,7 +48,7 @@ Open the **People** tab and replace the sample people.
 | Column | What to enter |
 |---|---|
 | Name | First name or nickname. Use the same spelling in the other tabs. |
-| Icon | Any emoji |
+| Icon | Any emoji. See [Choosing emojis](#choosing-emojis). |
 | Role | `Kid` or `Adult`. Kids show up on Chores, Reading, Learn and Parents. |
 | Space Bucks | The balance. Kids can start at 0. |
 | Workouts | `Goal` for points, `Stickers` for a sticker chart, or empty to leave them out |
@@ -55,12 +57,21 @@ Reload the dashboard to see the change. Edits in the Sheet show up on open scree
 
 Don't rename the tabs or the headers in row 1. You can add columns of your own, and you can reorder rows whenever you like.
 
+### Choosing emojis
+
+- **Windows**: press the Windows key and the period key together.
+- **Mac**: press Control, Command and Space together.
+- **Phone or tablet**: open the Google Sheets app and use the emoji button on the keyboard.
+- **Any device**: find one on [Emojipedia](https://emojipedia.org), copy it, and paste it into the cell.
+
+If an emoji shows up as an empty box on one of your screens, that screen is too old to have it. Pick another one.
+
 ## Change a PIN
 
 Type a new one in the **Settings** tab. Each device asks for the new Family PIN next time. Longer is safer, and letters work too.
 
 ## If you update the script later
 
-Paste the new code, save, then choose **Deploy**, **Manage deployments**, the pencil, set **Version** to **New version**, and **Deploy**. The URL stays the same. If you choose *New deployment* instead, you get a new URL and have to update `_config.yml`.
+Paste the new code, save, then choose **Deploy**, **Manage deployments**, the pencil, set **Version** to **New version**, type what changed in **Description**, and choose **Deploy**. The URL stays the same. If you choose *New deployment* instead, you get a new URL and have to update `_config.yml`.
 
 Next: [Chores and rewards](3-chores-and-rewards.md)
